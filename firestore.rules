@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null &&
+          request.auth.token.email in [
+            'ean.iles@gmail.com',
+            'evaniles09@gmail.com'
+          ];
+    }
+
+    // Images collection
+    match /images/{imageId} {
+      // Anyone can read images
+      allow read: if true;
+
+      // Only authorized admins can create, update, or delete
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

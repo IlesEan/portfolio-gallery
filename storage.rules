@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null &&
+              request.auth.token.email in [
+                'ean.iles@gmail.com',
+                'evaniles09@gmail.com'
+              ];
+    }
+
+    // Portfolio images
+    match /portfolio/{imageId} {
+      // Anyone can read images
+      allow read: if true;
+
+      // Only authorized admins can upload images
+      allow create: if isAdmin()
+                    && request.resource.size < 10 * 1024 * 1024 // Max 10MB
+                    && request.resource.contentType.matches('image/.*'); // Only images
+
+      // Only authorized admins can delete images
+      allow delete: if isAdmin();
+    }
+  }
+}
